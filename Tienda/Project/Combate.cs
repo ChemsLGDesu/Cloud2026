@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -137,7 +137,7 @@ namespace Tienda
                 sim.Recompensa = ult.recompensa ?? new RecompensaCombate { moneda = "ORO", cantidad = 0 };
                 sim.TrofeosCambio = ult.trofeosCambio;
                 sim.SaldoResultante = estado.Saldos.De("ORO");
-                sim.Mensaje = $"Este combate ya se habÃƒÂ­a resuelto: mismo resultado, sin volver a premiar (op {idOperacion.Substring(0, Math.Min(8, idOperacion.Length))}...).";
+                sim.Mensaje = $"Este combate ya se habÃƒÆ’Ã‚Â­a resuelto: mismo resultado, sin volver a premiar (op {idOperacion.Substring(0, Math.Min(8, idOperacion.Length))}...).";
                 return sim;
             }
 
@@ -148,7 +148,7 @@ namespace Tienda
                 SaldoResultante = estado.Saldos.De("ORO"),
                 NivelCuenta = estado.Perfil.nivelCuenta,
                 ExperienciaCuenta = estado.Perfil.experiencia,
-                Mensaje = "Este combate ya se habÃƒÂ­a resuelto anteriormente: sin volver a premiar."
+                Mensaje = "Este combate ya se habÃƒÆ’Ã‚Â­a resuelto anteriormente: sin volver a premiar."
             };
         }
 
@@ -165,13 +165,13 @@ namespace Tienda
                 idOperacion = Guid.NewGuid().ToString();
 
             if (string.IsNullOrWhiteSpace(idRival))
-                return Rechazo("Debes indicar un rival vÃƒÂ¡lido.");
+                return Rechazo("Debes indicar un rival vÃƒÆ’Ã‚Â¡lido.");
 
             if (idRival == playerId)
                 return Rechazo("No puedes pelear contra tu propia defensa.");
 
             if (equipo == null || equipo.Count == 0 || equipo.Count > MaxHeroesPorEquipo)
-                return Rechazo($"El equipo lleva entre 1 y 3 hÃƒÂ©roes (mandaste {equipo?.Count ?? 0}).");
+                return Rechazo($"El equipo lleva entre 1 y 3 hÃƒÆ’Ã‚Â©roes (mandaste {equipo?.Count ?? 0}).");
 
             var (tablaHeroes, rivales, cfgProg) = await LeerConfiguracionAsync(context, gameApiClient);
             var estado = await ModuloTienda.LeerEstadoCompletoAsync(context, gameApiClient, playerId);
@@ -180,16 +180,16 @@ namespace Tienda
             if (estado.Operaciones.ids.Contains(idOperacion))
                 return RespuestaRepetida(estado, idOperacion);
 
-            // Seleccionar instancias de hÃƒÂ©roes del inventario propio y aplicar bono por nivel
+            // Seleccionar instancias de hÃƒÆ’Ã‚Â©roes del inventario propio y aplicar bono por nivel
             var elegidos = SeleccionarHeroesPropio(equipo, estado.Inventario.heroes, out string faltante);
             if (elegidos == null)
-                return Rechazo($"Ã‚Â«{faltante}Ã‚Â» no estÃƒÂ¡ en tu inventario.");
+                return Rechazo($"Ãƒâ€šÃ‚Â«{faltante}Ãƒâ€šÃ‚Â» no estÃƒÆ’Ã‚Â¡ en tu inventario.");
 
             var propio = new List<UnidadCombate>();
             foreach (var h in elegidos)
             {
                 if (!tablaHeroes.TryGetValue(h.id, out var statsBase))
-                    return Rechazo($"Ã‚Â«{h.id}Ã‚Â» no existe en la tabla de hÃƒÂ©roes.");
+                    return Rechazo($"Ãƒâ€šÃ‚Â«{h.id}Ãƒâ€šÃ‚Â» no existe en la tabla de hÃƒÆ’Ã‚Â©roes.");
 
                 propio.Add(new UnidadCombate
                 {
@@ -217,7 +217,7 @@ namespace Tienda
                 trofeosPremio = npcConfig.Trofeos;
                 enemigo = ArmarEquipoRival(npcConfig.Equipo, tablaHeroes);
                 if (enemigo.Count == 0)
-                    return Rechazo($"El equipo del rival Ã‚Â«{idRival}Ã‚Â» no tiene unidades vÃƒÂ¡lidas.");
+                    return Rechazo($"El equipo del rival Ãƒâ€šÃ‚Â«{idRival}Ãƒâ€šÃ‚Â» no tiene unidades vÃƒÆ’Ã‚Â¡lidas.");
             }
             else
             {
@@ -226,30 +226,30 @@ namespace Tienda
 
                 var itemDef = respDef.Data?.Results?.FirstOrDefault(r => r.Key == "defensa");
                 if (itemDef?.Value == null)
-                    return Rechazo($"No hay ningÃƒÂºn rival Ã‚Â«{idRival}Ã‚Â».");
+                    return Rechazo($"No hay ningÃƒÆ’Ã‚Âºn rival Ãƒâ€šÃ‚Â«{idRival}Ãƒâ€šÃ‚Â».");
 
                 var defensa = ModuloRivales.ParsearDefensaPublica(itemDef.Value.ToString());
                 if (defensa == null)
-                    return Rechazo($"No hay ningÃƒÂºn rival Ã‚Â«{idRival}Ã‚Â».");
+                    return Rechazo($"No hay ningÃƒÆ’Ã‚Âºn rival Ãƒâ€šÃ‚Â«{idRival}Ãƒâ€šÃ‚Â».");
 
                 nombreRival = string.IsNullOrWhiteSpace(defensa.nombre) ? idRival : defensa.nombre;
 
                 if (defensa.equipo == null || defensa.equipo.Count == 0)
-                    return Rechazo($"Ã‚Â«{nombreRival}Ã‚Â» tiene la defensa vacÃƒÂ­a: no se puede atacar.");
+                    return Rechazo($"Ãƒâ€šÃ‚Â«{nombreRival}Ãƒâ€šÃ‚Â» tiene la defensa vacÃƒÆ’Ã‚Â­a: no se puede atacar.");
 
                 if (defensa.equipo.Count > MaxHeroesPorEquipo)
-                    return Rechazo($"La defensa de Ã‚Â«{nombreRival}Ã‚Â» excede el lÃƒÂ­mite de {MaxHeroesPorEquipo} hÃƒÂ©roes.");
+                    return Rechazo($"La defensa de Ãƒâ€šÃ‚Â«{nombreRival}Ãƒâ€šÃ‚Â» excede el lÃƒÆ’Ã‚Â­mite de {MaxHeroesPorEquipo} hÃƒÆ’Ã‚Â©roes.");
 
                 var estadoRival = await ModuloTienda.LeerEstadoCompletoAsync(context, gameApiClient, idRival);
                 var elegidosRival = SeleccionarHeroesPropio(defensa.equipo, estadoRival.Inventario.heroes, out string heroAjeno);
                 if (elegidosRival == null)
-                    return Rechazo($"La defensa de Ã‚Â«{nombreRival}Ã‚Â» declara Ã‚Â«{heroAjeno}Ã‚Â», que no estÃƒÂ¡ en su inventario.");
+                    return Rechazo($"La defensa de Ãƒâ€šÃ‚Â«{nombreRival}Ãƒâ€šÃ‚Â» declara Ãƒâ€šÃ‚Â«{heroAjeno}Ãƒâ€šÃ‚Â», que no estÃƒÆ’Ã‚Â¡ en su inventario.");
 
                 enemigo = new List<UnidadCombate>();
                 foreach (var hr in elegidosRival)
                 {
                     if (!tablaHeroes.TryGetValue(hr.id, out var stRival))
-                        return Rechazo($"Ã‚Â«{hr.id}Ã‚Â» no existe en la tabla de hÃƒÂ©roes.");
+                        return Rechazo($"Ãƒâ€šÃ‚Â«{hr.id}Ãƒâ€šÃ‚Â» no existe en la tabla de hÃƒÆ’Ã‚Â©roes.");
 
                     enemigo.Add(new UnidadCombate
                     {
@@ -314,7 +314,7 @@ namespace Tienda
             resultado.NivelCuenta = nivCuentaNuevo;
             resultado.ExperienciaCuenta = expCuentaNueva;
 
-            // BotÃƒÂ­n sembrado solo al ganar
+            // BotÃƒÆ’Ã‚Â­n sembrado solo al ganar
             var botinGanado = resultado.Victoria
                 ? ReglasProgresion.TirarBotin(campanaEvento.BotinConEvento(cfgProg.Botin), semilla)
                 : new List<PremioBotin>();
@@ -351,8 +351,8 @@ namespace Tienda
             resultado.TrofeosCambio = cambioTrofeos;
             resultado.SaldoResultante = estado.Saldos.De("ORO");
             resultado.Mensaje = resultado.Victoria
-                ? $"Victoria contra Ã‚Â«{nombreRival}Ã‚Â» en {resultado.TurnosJugados} turnos: +{premioGanado} {premioMoneda} Ã‚Â· +{xpGanada} XP."
-                : $"Derrota contra Ã‚Â«{nombreRival}Ã‚Â» en {resultado.TurnosJugados} turnos: +{xpGanada} XP.";
+                ? $"Victoria contra Ãƒâ€šÃ‚Â«{nombreRival}Ãƒâ€šÃ‚Â» en {resultado.TurnosJugados} turnos: +{premioGanado} {premioMoneda} Ãƒâ€šÃ‚Â· +{xpGanada} XP."
+                : $"Derrota contra Ãƒâ€šÃ‚Â«{nombreRival}Ãƒâ€šÃ‚Â» en {resultado.TurnosJugados} turnos: +{xpGanada} XP.";
 
             estado.Operaciones.ids.Add(idOperacion);
             estado.UltimoCombate = new UltimoCombate
@@ -395,7 +395,7 @@ namespace Tienda
             var estado = await ModuloTienda.LeerEstadoCompletoAsync(context, gameApiClient, context.PlayerId);
             var ultimo = estado.UltimoCombate;
             if (ultimo == null || ultimo.equipoPropio.Count == 0)
-                return Rechazo("No tienes ningÃƒÂºn combate previo registrado para repetir.");
+                return Rechazo("No tienes ningÃƒÆ’Ã‚Âºn combate previo registrado para repetir.");
 
             var resultado = Simular(ultimo.equipoPropio, ultimo.equipoRival, ultimo.semilla);
             resultado.Exito = true;
@@ -403,8 +403,37 @@ namespace Tienda
             resultado.Rival = ultimo.rival;
             resultado.XpGanada = ultimo.xpGanada;
             resultado.Botin = ultimo.botin ?? new List<PremioBotin>();
-            resultado.Mensaje = "RepeticiÃƒÂ³n determinista del ÃƒÂºltimo combate (sin premio ni escritura).";
+            resultado.Mensaje = "RepeticiÃƒÆ’Ã‚Â³n determinista del ÃƒÆ’Ã‚Âºltimo combate (sin premio ni escritura).";
             return resultado;
+        }
+
+                public static string ValidarEquipo(List<string> ids)
+        {
+            if (ids == null) return "Equipo invalido: mandaste 0 heroes (se requieren de 1 a 3).";
+            if (ids.Count < 1 || ids.Count > 3)
+                return $"Equipo invalido: mandaste {ids.Count} heroes (se requieren de 1 a 3).";
+            return null;
+        }
+
+        public static (List<UnidadCombate> equipo, string error) ArmarEquipo(
+            List<string> idsSolicitados,
+            List<string> inventarioIds,
+            Dictionary<string, UnidadCombate> tablaStats)
+        {
+            string err = ValidarEquipo(idsSolicitados);
+            if (err != null) return (null, err);
+
+            var disponibles = new List<string>(inventarioIds ?? new List<string>());
+            var resultado = new List<UnidadCombate>();
+            foreach (var id in idsSolicitados)
+            {
+                if (!tablaStats.TryGetValue(id, out var stats))
+                    return (null, $"Heroe inexistente en tabla: {id}");
+                if (!disponibles.Remove(id))
+                    return (null, $"Heroe repetido o no disponible en inventario: {id}");
+                resultado.Add(stats.Clonar());
+            }
+            return (resultado, null);
         }
 
         public static ResultadoCombate Simular(List<UnidadCombate> propio, List<UnidadCombate> rival, int semilla)
@@ -601,7 +630,7 @@ namespace Tienda
                 new RivalNpc { Id = "bandidos", Nombre = "Bandidos del camino", Equipo = new List<string> { "HEROE_ARQUERA" }, PremioMoneda = "ORO", PremioCantidad = 150, Trofeos = 5 },
                 new RivalNpc { Id = "cazadores", Nombre = "Cazadores furtivos", Equipo = new List<string> { "HEROE_GUERRERO", "HEROE_ARQUERA" }, PremioMoneda = "ORO", PremioCantidad = 300, Trofeos = 8 },
                 new RivalNpc { Id = "guardia_real", Nombre = "Guardia real", Equipo = new List<string> { "HEROE_GUERRERO", "HEROE_MAGO", "HEROE_ARQUERA" }, PremioMoneda = "ORO", PremioCantidad = 600, Trofeos = 10 },
-                new RivalNpc { Id = "pvp", Nombre = "Duelo PvP AsÃƒÂ­ncrono", Equipo = new List<string>(), PremioMoneda = "ORO", PremioCantidad = 200, Trofeos = 10 }
+                new RivalNpc { Id = "pvp", Nombre = "Duelo PvP AsÃƒÆ’Ã‚Â­ncrono", Equipo = new List<string>(), PremioMoneda = "ORO", PremioCantidad = 200, Trofeos = 10 }
             }
         };
 
@@ -624,8 +653,10 @@ namespace Tienda
                 new NodoProgresion { Id = "TALENTO_ATAQUE_1", Nombre = "Ataque I", NivelCuentaMinimo = 1, CuestaMoneda = "ORO", CuestaCantidad = 100, Requiere = new List<string>() },
                 new NodoProgresion { Id = "TALENTO_ATAQUE_2", Nombre = "Ataque II", NivelCuentaMinimo = 2, CuestaMoneda = "ORO", CuestaCantidad = 300, Requiere = new List<string> { "TALENTO_ATAQUE_1" } },
                 new NodoProgresion { Id = "TALENTO_DEFENSA_1", Nombre = "Defensa I", NivelCuentaMinimo = 1, CuestaMoneda = "ORO", CuestaCantidad = 100, Requiere = new List<string>() },
-                new NodoProgresion { Id = "TALENTO_MAESTRIA", Nombre = "MaestrÃƒÂ­a", NivelCuentaMinimo = 3, CuestaMoneda = "ORO", CuestaCantidad = 500, Requiere = new List<string> { "TALENTO_ATAQUE_2", "TALENTO_DEFENSA_1" } }
+                new NodoProgresion { Id = "TALENTO_MAESTRIA", Nombre = "MaestrÃƒÆ’Ã‚Â­a", NivelCuentaMinimo = 3, CuestaMoneda = "ORO", CuestaCantidad = 500, Requiere = new List<string> { "TALENTO_ATAQUE_2", "TALENTO_DEFENSA_1" } }
             }
         };
     }
 }
+
+

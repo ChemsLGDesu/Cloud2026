@@ -55,7 +55,12 @@ if (-not (Test-Path $slnPath)) {
 }
 
 Medir-Fase "Pruebas del backend" {
-    & dotnet test $slnPath -m:1 --nologo -v quiet
+    $kitTests = Join-Path $raiz "Tienda\TestProject\TestProject.csproj"
+    if (Test-Path $kitTests) {
+        & dotnet test $kitTests -c Release -m:1 --nologo -v minimal
+        if ($LASTEXITCODE -ne 0) { throw "ABORTADO: Fallo dotnet test en TestProject. No se despliega." }
+    }
+    & dotnet test $slnPath -c Release -m:1 --nologo -v minimal
     if ($LASTEXITCODE -ne 0) { throw "ABORTADO: Las pruebas unitarias fallaron. No se despliega." }
     Write-Host "-- Pruebas del backend           OK (superadas)" -ForegroundColor Green
 }
@@ -155,3 +160,5 @@ foreach ($k in $tiempos.Keys) {
     Write-Host ("{0,-32} {1,5:N1} s" -f $k, $tiempos[$k])
 }
 Write-Host ("{0,-32} {1,5:N1} s" -f "TOTAL", [math]::Round($cronometroTotal.Elapsed.TotalSeconds, 1)) -ForegroundColor Green
+
+
